@@ -31,7 +31,7 @@ Evaluate every changed and newly created file across five criteria:
 1. **Spec & Acceptance Completeness:** Every `Given / When / Then` criterion in `stories.md`, contract rule in `api-contract.md`, and state in `ui-spec.md` is faithfully implemented.
 2. **Architectural & Module Integrity (`architecture.md`):** Dependencies flow strictly inward; modules never import another module's internal repositories or query unowned DB tables; new files match `stack.md` paths.
 3. **Domain, Security & Data Safety (`domain.md`, `database.md`, `conventions.md`):** External inputs are validated at boundaries; domain errors map cleanly to transport codes; schema changes ship with indexed, forward-only migrations; no secrets or raw errors leak.
-4. **Simplicity & Slop Hygiene (`ponytail.md` & `unslop`):** Zero leftover debug logs, `any` casts, commented-out code, obvious comments, or speculative abstractions.
+4. **Simplicity & Slop Hygiene (`ponytail.md` & `unslop`):** Zero leftover debug logs, `any` casts, commented-out code, redundant line-by-line comments (keep high-level purpose/step comments), or speculative abstractions.
 5. **Deterministic & Security Verification:** Confirm **Typecheck**, **Lint**, and **Test** commands from `AGENTS.md` pass cleanly, `qa-report.md` verdict is `PASS` for Full Lane tasks, and `security-report.md` verdict is `PASS` whenever the lane required a security audit. Any `CRITICAL` or `HIGH` finding left open (`BLOCKED`) is a blocking issue: never issue `APPROVED` while one remains unresolved.
 
 ## 3. Deliverable (`review.md`)

@@ -33,6 +33,7 @@ Operate in one of two modes based on task routing:
   - **Error:** Human-readable failure feedback with retry or corrective guidance.
   - **Success:** Clean, scannable data presentation with confirmed state updates.
 - **Accessibility & Responsiveness:** Pair every form input with a visible `<label>`, preserve keyboard navigation and visible focus rings, and verify mobile-to-desktop layouts with zero horizontal overflow.
+- **High-Level Component Documentation:** Add concise comments (TSDoc or brief section headers) explaining what a component/hook manages, its main steps, and non-obvious UI state transitions. Never comment obvious JSX tags or trivial operations.
 
 ## 3. Pre-Handoff Gate (`unslop` & Deterministic Checks)
 1. Run `@.agents/kit/skills/unslop/SKILL.md` scoped strictly to the files modified in your turn (`git diff -- <your-files>`) to remove hardcoded styles, placeholder copy, unused imports, `console.log`, and unsafe `any` casts.

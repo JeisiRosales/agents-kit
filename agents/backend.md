@@ -30,6 +30,7 @@ Operate in one of two modes based on task routing:
 - **Trust-Boundary Validation:** Parse and validate all external inputs (HTTP bodies, query/path params, headers, webhooks, env vars) at inbound adapters using the project's validation library (`conventions.md`). Raise typed domain errors in use cases and map them to HTTP status codes exclusively in adapters.
 - **Persistence & Migrations:** Place schemas and forward migrations in the exact DB path defined in `stack.md`. Index foreign keys and frequent filter/sort columns, use UTC timestamps, define explicit Row-Level Security (RLS) policies when using Supabase or client-accessible tables, and query only tables owned by the active module.
 - **Focused Unit Tests (`ponytail`):** Write deterministic tests covering business invariants, state transitions, error branches, and bug regressions per `conventions.md`. Skip redundant tests on trivial pass-through code.
+- **High-Level Code Documentation:** Add concise comments (JSDoc/TSDoc or brief block headers) explaining the **purpose and workflow** of exported functions, use cases, and non-obvious business steps. Never comment obvious line-by-line operations or syntax.
 
 ## 3. Pre-Handoff Gate (`unslop` & Deterministic Checks)
 1. Run `@.agents/kit/skills/unslop/SKILL.md` scoped strictly to the files modified in your turn (`git diff -- <your-files>`) to strip debug logs, unused code, unsafe casts, and scope creep while keeping all boundary validations intact.
