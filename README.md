@@ -6,6 +6,7 @@ Agents-kit provides reusable agent roles, engineering rules, skills, and project
 
 - Markdown for agent instructions, rules, skills, and templates.
 - Bash for installation, updates, uninstallation, and provider adapter generation.
+- PowerShell (optional) for a global Windows CLI wrapper over Git Bash.
 - Git for source distribution and updates.
 
 ## Architecture & Directory Structure
@@ -13,7 +14,7 @@ Agents-kit provides reusable agent roles, engineering rules, skills, and project
 ```text
 agents-kit/
 ├── agents/                 # Orchestration, product/UX, architecture, build, QA, security, and review roles
-├── rules/                  # Engineering and UX guardrails
+├── rules/                  # Engineering and UX guardrails (including ponytail.md and ux-principles.md)
 ├── scripts/
 │   ├── install.sh          # Install or refresh the kit in a target project
 │   ├── update.sh           # Update an existing installation from the configured Git source
@@ -76,10 +77,12 @@ Without model overrides, the generated adapters omit `model` and defer to the ho
 
 ## Local Setup & Scripts
 
+### Direct Bash Execution
+
 Clone this repository, then install the kit into a project directory:
 
 ```bash
-git clone https://github.com/JeisiRosales/agents-kit.git
+git clone [https://github.com/JeisiRosales/agents-kit.git](https://github.com/JeisiRosales/agents-kit.git)
 cd agents-kit
 bash scripts/install.sh --target /path/to/project --provider antigravity
 ```
@@ -102,9 +105,90 @@ Check shell syntax with:
 bash -n scripts/install.sh scripts/update.sh scripts/uninstall.sh scripts/sync-adapters.sh
 ```
 
+### PowerShell CLI Wrapper (Windows)
+
+On Windows with Git Bash installed, you can add a global `agents-kit` router function to your PowerShell profile (`notepad $PROFILE`) to run lifecycle commands from any repository root without typing script paths:
+
+```powershell
+function agents-kit {
+    param(
+        [Parameter(Position=0)]
+        [ValidateSet("init", "update", "uninstall", "sync")]
+        [string]$Command,
+
+        [Parameter(ValueFromRemainingArguments=$true)]
+        [string[]]$ExtraArgs
+    )
+
+    $RepoUrl = "[https://github.com/JeisiRosales/agents-kit.git](https://github.com/JeisiRosales/agents-kit.git)"
+    $GitBash = "C:\Program Files\Git\bin\bash.exe"
+
+    if (-not (Test-Path $GitBash)) {
+        Write-Error "Git Bash not found at $GitBash."
+        return
+    }
+
+    switch ($Command) {
+        "init" {
+            $TmpDir = Join-Path $env:TEMP ("agents-kit-" + [guid]::NewGuid().ToString("N"))
+            git clone --depth 1 $RepoUrl $TmpDir | Out-Null
+            try {
+                & $GitBash "$TmpDir/scripts/install.sh" @ExtraArgs
+            } finally {
+                Remove-Item -Recurse -Force $TmpDir -ErrorAction SilentlyContinue
+            }
+        }
+        "update" {
+            if (-not (Test-Path ".agents/kit/scripts/update.sh")) {
+                Write-Error "Missing .agents/kit/scripts/update.sh. Run 'agents-kit init' first."
+                return
+            }
+            & $GitBash ".agents/kit/scripts/update.sh" @ExtraArgs
+        }
+        "uninstall" {
+            if (-not (Test-Path ".agents/kit/scripts/uninstall.sh")) {
+                Write-Error "No agents-kit installation found in this directory."
+                return
+            }
+            & $GitBash ".agents/kit/scripts/uninstall.sh" @ExtraArgs
+        }
+        "sync" {
+            if (-not (Test-Path ".agents/kit/scripts/sync-adapters.sh")) {
+                Write-Error "Missing .agents/kit/scripts/sync-adapters.sh."
+                return
+            }
+            & $GitBash ".agents/kit/scripts/sync-adapters.sh" @ExtraArgs
+        }
+        default {
+            Write-Host "Usage: agents-kit <init | update | uninstall [--purge] | sync> [options]"
+        }
+    }
+}
+
+# Optional backward-compatible alias
+function agent-init {
+    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$ArgsList)
+    if ($ArgsList.Count -gt 0 -and $ArgsList[0] -in @("init", "update", "uninstall", "sync")) {
+        agents-kit @ArgsList
+    } else {
+        agents-kit init @ArgsList
+    }
+}
+```
+
+Reload your profile with `. $PROFILE` (or open a new terminal). All script flags (`--provider`, `--with-tools`, `--readonly-kit`, `--force`, `--purge`) forward directly to the underlying Bash scripts:
+
+| Action | PowerShell Command |
+| --- | --- |
+| Install kit in current project | `agents-kit init --provider antigravity --with-tools` |
+| Update kit and recompile adapters | `agents-kit update` |
+| Recompile adapters after editing `adapters.env` | `agents-kit sync` |
+| Remove kit engine (preserve context & work) | `agents-kit uninstall` |
+| Remove kit, context, work, and routers | `agents-kit uninstall --purge` |
+
 ## Using the Kit in a Target Project
 
-1. **Configure models (optional):** Edit `.agents/adapters.env` to set `MODEL_REASONING` and `MODEL_FAST`, then run `sync-adapters.sh`.
+1. **Configure models (optional):** Edit `.agents/adapters.env` to set `MODEL_REASONING` and `MODEL_FAST`, then run `agents-kit sync` (or `bash .agents/kit/scripts/sync-adapters.sh`).
 2. **Initialize project context:**
    - **Existing codebase:** Run `@.agents/kit/skills/bootstrap-context/SKILL.md` in your assistant to populate `.agents/context/` from verified repository files.
    - **Greenfield project:** Start with `@orchestrator` to define the stack and domain before writing code.
