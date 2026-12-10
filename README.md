@@ -1,101 +1,115 @@
-# agents-kit
+# AGENTS-KIT
 
-Modular, token-efficient multi-agent workflow kit for software repositories. Separates reusable engineering procedures (`.agents/kit/`) from persistent project memory (`.agents/context/`) and task execution artifacts (`.agents/work/`).
+Agents-kit provides reusable agent roles, engineering rules, skills, and project templates for software repositories. Its installer copies the kit into a target project while preserving project-specific context and configuration. The workflow supports Express, Standard, and Full task lanes.
 
-## Installation
+## Tech Stack
 
-Clone temporarily into your target repository, run `install.sh`, and delete the temporary clone:
+- Markdown for agent instructions, rules, skills, and templates.
+- Bash for installation, updates, uninstallation, and provider adapter generation.
+- Git for source distribution and updates.
 
-```bash
-git clone <your-repo-url> /tmp/agents-kit
-bash /tmp/agents-kit/scripts/install.sh --provider antigravity
-rm -rf /tmp/agents-kit
-```
-
-### Installer Options
-
-| Flag | Default | Description |
-| --- | --- | --- |
-| `--provider <name>` | `antigravity` | Target provider (`antigravity`, `claude`, `deepseek`, `opencode`). |
-| `--target <dir>` | `$(pwd)` | Target project directory. |
-| `--with-tools` | `false` | Installs `graphifyy` via `uv` if missing, and runs `graphify hook install` (writes a `.git` hook). |
-| `--readonly-kit` | `false` | Marks `.agents/kit/` read-only (`a-w`) after installation. |
-| `--force` | `false` | Overwrites existing `AGENTS.md`, `CLAUDE.md`, `adapters.env`, and `.agents/context/*.md`. |
-| `--no-adapters` | `false` | Skips generating provider agent files via `sync-adapters.sh`. |
-
-The provider can also be passed positionally (`bash install.sh claude`). When `--provider` is omitted, the provider resolves from the `AGENTS_PROVIDER` environment variable, then `.agents/adapters.env`, then `.agents/.provider`, then defaults to `antigravity`.
-
-## Architecture & Directory Layout
+## Architecture & Directory Structure
 
 ```text
 agents-kit/
-├── agents/                 # 8 specialized roles (reasoning & fast tiers)
-│   ├── orchestrator.md     # Triage, Greenfield bootstrap, Human Gates, handoff audit
-│   ├── product-ux.md       # User stories, scope cuts, and 4-state UI specs
-│   ├── architect.md        # API contracts, DB schema plans, and concise ADRs
-│   ├── backend.md          # Domain logic, APIs, persistence, and unit tests
-│   ├── frontend.md         # Accessible, responsive UI using design tokens
-│   ├── qa.md               # Integration, E2E, and regression verification
-│   ├── security.md         # Continuous AppSec, auth, dependency, and config audit
-│   └── reviewer.md         # Final git diff audit, context sync, and CHANGELOG update
-├── rules/
-│   ├── ponytail.md         # Anti-overengineering decision ladder (lite / full / ultra)
-│   └── ux-principles.md    # Spatial laws, 4 async states, and binary UI audit gate
-├── skills/
-│   ├── bootstrap-context/  # Scans existing repos to populate .agents/context/
-│   └── unslop/             # Surgical git diff cleanup before handoffs and reviews
+├── agents/                 # Orchestration, product/UX, architecture, build, QA, security, and review roles
+├── rules/                  # Engineering and UX guardrails
 ├── scripts/
-│   ├── install.sh          # Project installer (existing vs. Greenfield detection)
-│   └── sync-adapters.sh    # Maps abstract model_tier ports to provider agent files
+│   ├── install.sh          # Install or refresh the kit in a target project
+│   ├── update.sh           # Update an existing installation from the configured Git source
+│   ├── uninstall.sh        # Remove the kit, optionally including project context
+│   └── sync-adapters.sh    # Generate provider-specific agent files
+├── skills/
+│   ├── bootstrap-context/  # Populate project context from verified repository facts
+│   ├── readme-generator/   # Generate modular, evidence-based README files
+│   └── unslop/             # Review and clean the current change diff
 └── templates/
-    ├── AGENTS.md           # Master router and mandatory human execution gates
-    ├── CLAUDE.md           # Entrypoint delegating to @AGENTS.md
-    ├── adapters.env        # Optional model port configuration
-    ├── context/            # 7 persistent project memory templates
-    └── work/plan.md        # Task execution plan and <=15-line handoff template
+    ├── AGENTS.md           # Project agent router
+    ├── CLAUDE.md           # Claude entry point
+    ├── adapters.env        # Optional provider and model settings
+    ├── context/            # Project context starter files
+    └── work/               # Standard task plan and Express daily-log templates
 ```
 
-## Execution Lanes
+The installer places reusable kit files under `.agents/kit/`, seeds project routers and context when they do not already exist, and generates provider adapters. Project context (`.agents/context/`) and task records (`.agents/work/`) are kept separate from the reusable kit.
 
-1. **Express Lane:** 1–2 files, isolated bug fixes, or minor UI tweaks. Runs `backend` or `frontend` directly -> `unslop` + checks (plus `security` if auth, permissions, external inputs/webhooks, sensitive data, or dependencies change). No `.agents/work/` folder is created.
-2. **Standard Lane:** Features fitting existing architecture and DB schema. Creates `.agents/work/<YYYY-MM-DD>-<slug>/plan.md` -> `product-ux` -> **[Human Gate 1]** -> `backend` / `frontend` -> `unslop` + checks -> conditional `security` -> `reviewer`.
-3. **Full Lane:** New domains, DB schema migrations, external integrations, or Greenfield builds. Runs `orchestrator` -> `product-ux` -> **[Human Gate 1]** -> `architect` -> **[Human Gate 2]** -> `backend` -> `frontend` (sequential on a shared working tree; run parallel only when isolated git worktrees are active) -> `qa` -> `security` -> `reviewer`.
+### Agent Roles
 
-## How to Invoke (Subagent Entrypoints)
+| Role | Responsibility |
+| --- | --- |
+| `orchestrator` | Triage, routing, task tracking, and approval gates |
+| `product-ux` | User stories and interface specifications |
+| `architect` | API contracts, schema plans, and architecture decisions |
+| `backend` | Domain logic, APIs, persistence, and unit tests |
+| `frontend` | UI components, client state, accessibility, and API integration |
+| `qa` | Integration, E2E, and regression verification |
+| `security` | Application, dependency, and configuration audits |
+| `reviewer` | Diff review, context synchronization, and changelog updates |
 
-CLI harnesses enforce a **1-level subagent limit** (a specialist subagent cannot spawn another subagent directly), so the entrypoint determines the whole workflow:
+### Execution Lanes
 
-* **Express tasks (1–2 files):** Invoke `@backend` or `@frontend` directly.
-* **Standard / Full tasks:** Always invoke `@orchestrator` as the top-level coordinator so it creates `.agents/work/<YYYY-MM-DD>-<slug>/plan.md`, dispatches specialists sequentially, and enforces Human Gates 1 and 2.
-* **Resuming across sessions:** Invoke `@orchestrator continue .agents/work/<YYYY-MM-DD>-<slug>/plan.md` to resume automatically from the `Next Agent` recorded in the plan header.
+- **Express:** Small, isolated changes. A specialist runs `unslop` and project checks, then appends a signed entry to `.agents/work/<YYYY-MM-DD>/<agent>.md`.
+- **Standard:** Features within the existing architecture. Work is tracked in `.agents/work/<YYYY-MM-DD>/<slug>/plan.md` and pauses for Human Gate 1 after the product/UX specification.
+- **Full:** New domains, schema changes, external integrations, or Greenfield work. It uses both Human Gates and the full architecture, implementation, QA, security, and review pipeline.
 
-## Model Ports (`adapters.env`)
+## Prerequisites & Configuration
 
-Agents declare an abstract `model_tier` instead of hardcoded model IDs:
+Git and Bash are needed to run the shell scripts. `uv` is optional and is only consulted when `install.sh --with-tools` is used to install the optional `graphifyy` tool.
 
-* **`reasoning`:** `orchestrator`, `product-ux`, `architect`, `security`, `reviewer`
-* **`fast`:** `backend`, `frontend`, `qa`
+The installer and update script use these source settings:
 
-Configure `MODEL_REASONING` and `MODEL_FAST` via environment variables or `.agents/adapters.env`, then run `bash .agents/kit/scripts/sync-adapters.sh`. When unset, `model:` is omitted so the host tool uses its default model.
+| Variable | Required | Default | Description |
+| --- | --- | --- | --- |
+| `AGENTS_KIT_REPO` | No | `https://github.com/JeisiRosales/agents-kit.git` | Git repository used as the kit source. |
+| `AGENTS_KIT_REF` | No | `main` | Branch or ref cloned by install and update scripts. |
 
-### Access Scope (`access_scope`)
+`sync-adapters.sh` reads these optional settings from the environment and, when present, `.agents/adapters.env`:
 
-Audit-only roles (`product-ux`, `architect`, `security`, `reviewer`) declare `access_scope: docs-only` in their frontmatter: they write only documentation and reports under `.agents/` (including `.agents/context/CHANGELOG.md`), never application code. `qa` keeps full write access because it authors integration/E2E tests in the project test path.
+| Variable | Required | Description |
+| --- | --- | --- |
+| `AGENTS_PROVIDER` | No | Provider: `antigravity`, `claude`, `deepseek`, or `opencode`. |
+| `MODEL_REASONING` | No | Model ID for reasoning-tier agents. |
+| `MODEL_FAST` | No | Model ID for fast-tier agents. |
+| `AGENTS_OUT_DIR` | No | Override the generated agent output directory. |
 
-`sync-adapters.sh` strips the internal `access_scope:` tag for providers without path-level permissions (`antigravity`, `claude`, `deepseek`) and translates it into a native `permission.edit` block for `opencode`.
+Without model overrides, the generated adapters omit `model` and defer to the host tool's default.
 
-### Provider Output Paths
+## Local Setup & Scripts
 
-`antigravity`, `claude`, and `deepseek` all write agent files to `.claude/agents/`; only the `.agents/.provider` marker differs. `opencode` writes to `.opencode/agent/` and warns when a model id is not in `provider/model` form.
+Clone this repository, then install the kit into a project directory:
 
-## Recommended `.gitignore`
-
-Keep `.agents/context/` committed as shared project memory, and ignore the ephemeral kit engine, the local provider marker, and the sync manifest:
-
-```gitignore
-.agents/kit/
-.agents/.provider
-.agents/.synced-agents
-# Optional: ignore task work logs if you prefer not to commit them
-# .agents/work/
+```bash
+git clone https://github.com/JeisiRosales/agents-kit.git
+cd agents-kit
+bash scripts/install.sh --target /path/to/project --provider antigravity
 ```
+
+The provider can also be selected positionally. If `--target` is omitted, the current directory is used.
+
+| Action | Command |
+| --- | --- |
+| Show installer options | `bash scripts/install.sh --help` |
+| Update an installed kit | `bash /path/to/project/.agents/kit/scripts/update.sh --target /path/to/project` |
+| Sync provider agent files | `bash /path/to/project/.agents/kit/scripts/sync-adapters.sh --target /path/to/project --provider claude` |
+| Remove the kit and preserve project context | `bash scripts/uninstall.sh --target /path/to/project` |
+| Remove the kit and all project context and routers | `bash scripts/uninstall.sh --target /path/to/project --purge` |
+
+`install.sh` also supports `--with-tools`, `--readonly-kit`, `--force`, and `--no-adapters`. `update.sh` supports `--readonly-kit` and `--no-adapters`. Review `--force` and `--purge` before using them: they overwrite or remove project files, respectively.
+
+Check shell syntax with:
+
+```bash
+bash -n scripts/install.sh scripts/update.sh scripts/uninstall.sh scripts/sync-adapters.sh
+```
+
+## Using the Kit in a Target Project
+
+1. **Configure models (optional):** Edit `.agents/adapters.env` to set `MODEL_REASONING` and `MODEL_FAST`, then run `sync-adapters.sh`.
+2. **Initialize project context:**
+   - **Existing codebase:** Run `@.agents/kit/skills/bootstrap-context/SKILL.md` in your assistant to populate `.agents/context/` from verified repository files.
+   - **Greenfield project:** Start with `@orchestrator` to define the stack and domain before writing code.
+3. **Execute tasks:** Route small fixes through the **Express** lane (`.agents/work/<YYYY-MM-DD>/<agent>.md`) or features through **Standard** / **Full** lanes (`.agents/work/<YYYY-MM-DD>/<slug>/plan.md`).
+
+## Provider Adapter Output
+
+`sync-adapters.sh` writes `antigravity`, `claude`, and `deepseek` agents to `.claude/agents/`. For `opencode`, it writes to `.opencode/agent/` and emits edit permissions for documentation-only roles.

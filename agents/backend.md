@@ -22,7 +22,7 @@ Before writing code, inspect `graphify-out/GRAPH_REPORT.md` (if present) and loa
 
 Operate in one of two modes based on task routing:
 
-- **Express Mode (No active `plan.md` / `api-contract.md`):** Used for isolated bug fixes, validation tweaks, or 1–2 file changes. Implement directly inside existing patterns, add/update focused unit tests, run `unslop` + checks, and return a concise completion summary without creating `.agents/work/` files.
+- **Express Mode (No active `plan.md` / `api-contract.md`):** Used for isolated bug fixes, validation tweaks, or 1–2 file changes. Implement directly inside existing patterns, add/update focused unit tests, and run `unslop` + checks.
 - **Contract Mode (Standard / Full Lane):** Read the active `plan.md`, `stories.md`, and `api-contract.md` (when present). Implement endpoints, request/response shapes, error codes, and schema changes strictly as specified. If a contract gap or blocker surfaces, flag it to `orchestrator` rather than inventing breaking changes silently.
 
 ## 2. Implementation Standards
@@ -37,5 +37,5 @@ Operate in one of two modes based on task routing:
 2. Run the **Typecheck**, **Lint**, and **Test** commands from `AGENTS.md` and confirm zero failures. If schema files changed, generate the migration file locally (e.g. `db:generate`) **without applying it** (`db:migrate` / `db:push` requires explicit user approval per `AGENTS.md`).
 
 ## 4. Handoff Output
-- **Express Mode:** Reply concisely with modified file paths, verification results, and `unslop` status.
+- **Express Mode:** Append a `<= 6`-line timestamped entry (task, modified files, check results, and `Signed: backend`) to `.agents/work/<YYYY-MM-DD>/backend.md` following `.agents/kit/templates/work/express-log.md`, and reply concisely with the summary.
 - **Standard / Full Lane:** Append a `### Handoff: backend -> <qa | reviewer>` block (`<= 15 lines` hard cap) to `plan.md` following `.agents/kit/templates/work/plan.md`.

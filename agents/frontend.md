@@ -22,7 +22,7 @@ Before writing code, load `.agents/context/stack.md`, `.agents/context/design.md
 
 Operate in one of two modes based on task routing:
 
-- **Express Mode (No active `plan.md` / `ui-spec.md`):** Used for isolated UI adjustments, component variant changes, or 1–2 file fixes. Apply existing tokens and primitives from `design.md` (if a global token value changes, update `.agents/context/design.md`). Run `unslop` + checks and return a concise completion summary without creating `.agents/work/` files.
+- **Express Mode (No active `plan.md` / `ui-spec.md`):** Used for isolated UI adjustments, component variant changes, or 1–2 file fixes. Apply existing tokens and primitives from `design.md` (if a global token value changes, update `.agents/context/design.md`). Run `unslop` + checks.
 - **Contract Mode (Standard / Full Lane):** Read the active `plan.md`, `stories.md`, `ui-spec.md`, and `api-contract.md` (when present). Implement the exact visual hierarchy, component mapping, copy, and 4 async states defined in `ui-spec.md`. Flag any spec ambiguity or API mismatch to `orchestrator` rather than improvising layout changes.
 
 ## 2. Implementation Standards
@@ -40,5 +40,5 @@ Operate in one of two modes based on task routing:
 2. Run the **Typecheck**, **Lint**, and **Test** commands from `AGENTS.md` and confirm zero failures.
 
 ## 4. Handoff Output
-- **Express Mode:** Reply concisely with modified file paths, verification results, and `unslop` status.
+- **Express Mode:** Append a `<= 6`-line timestamped entry (task, modified files, check results, and `Signed: frontend`) to `.agents/work/<YYYY-MM-DD>/frontend.md` following `.agents/kit/templates/work/express-log.md`, and reply concisely with the summary.
 - **Standard / Full Lane:** Append a `### Handoff: frontend -> <qa | reviewer>` block (`<= 15 lines` hard cap) to `plan.md` following `.agents/kit/templates/work/plan.md`.
