@@ -99,7 +99,10 @@ cp -R "$KIT_SRC/rules" "$TARGET_DIR/.agents/kit/rules"
 cp -R "$KIT_SRC/skills" "$TARGET_DIR/.agents/kit/skills"
 cp -R "$KIT_SRC/templates" "$TARGET_DIR/.agents/kit/templates"
 cp -R "$KIT_SRC/scripts" "$TARGET_DIR/.agents/kit/scripts"
-echo "    [OK] Installed agents, rules, skills, templates, and scripts."
+if [ -f "$KIT_SRC/README.md" ]; then
+  cp "$KIT_SRC/README.md" "$TARGET_DIR/.agents/kit/README.md"
+fi
+echo "    [OK] Installed agents, rules, skills, templates, scripts, and kit README."
 
 echo "==> [3/6] Seeding routers and persistent project memory (.agents/context/)..."
 CREATED_COUNT=0
