@@ -111,12 +111,28 @@ for src in "$AGENTS_SRC/"*.md; do
       if (f_model != "") print "model: " f_model
       next
     }
+    /^access_scope:[[:space:]]*read-only[[:space:]]*$/ {
+      if (provider == "opencode") {
+        print "permission:"
+        print "  edit:"
+        print "    \"*\": \"deny\""
+        print "  bash:"
+        print "    \"*\": \"deny\""
+      } else {
+        print "tools: Read, Grep, Glob"
+      }
+      next
+    }
     /^access_scope:[[:space:]]*docs-only[[:space:]]*$/ {
       if (provider == "opencode") {
         print "permission:"
         print "  edit:"
         print "    \"*\": \"deny\""
         print "    \".agents/**\": \"allow\""
+        print "  bash:"
+        print "    \"*\": \"deny\""
+      } else {
+        print "tools: Read, Grep, Glob, Write, Edit"
       }
       next
     }
