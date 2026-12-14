@@ -6,7 +6,7 @@ description: >
   .agents/context/roadmap.md tickets, resumes interrupted sessions, enforces
   Human Gates and a single 2-round review circuit breaker, and validates
   <=15-line specialist handoffs.
-model_tier: reasoning
+model_tier: pro
 ---
 
 # Orchestrator — Triage, Routing & Quality Control

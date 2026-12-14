@@ -34,7 +34,7 @@ agents-kit/
     └── work/               # Standard task plan and Express daily-log templates
 ```
 
-The installer places reusable kit files under `.agents/kit/`, seeds project routers and context when they do not already exist, and generates provider adapters. Project context (`.agents/context/`) and task records (`.agents/work/`) are kept separate from the reusable kit.
+The installer places reusable kit files (including a copy of this `README.md`) under `.agents/kit/`, seeds project routers and context when they do not already exist, and generates provider adapters. Project context (`.agents/context/`) and task records (`.agents/work/`) are kept separate from the reusable kit.
 
 ### Agent Roles
 
@@ -75,8 +75,9 @@ The installer and update script use these source settings:
 | Variable | Required | Description |
 | --- | --- | --- |
 | `AGENTS_PROVIDER` | No | Provider: `antigravity`, `claude`, `deepseek`, or `opencode`. |
-| `MODEL_REASONING` | No | Model ID for reasoning-tier agents. |
-| `MODEL_FAST` | No | Model ID for fast-tier agents. |
+| `MODEL_PRO` | No | Model ID for pro-tier agents (`orchestrator`, `architect`). Falls back to `MODEL_REASONING` if unset. |
+| `MODEL_REASONING` | No | Model ID for reasoning-tier agents (`product-ux`, `security`, `reviewer`). |
+| `MODEL_FAST` | No | Model ID for fast-tier agents (`backend`, `frontend`, `qa`). |
 | `AGENTS_OUT_DIR` | No | Override the generated agent output directory. |
 
 Without model overrides, the generated adapters omit `model` and defer to the host tool's default.
@@ -194,7 +195,7 @@ Reload your profile with `. $PROFILE` (or open a new terminal). All script flags
 
 ## Using the Kit in a Target Project
 
-1. **Configure models (optional):** Edit `.agents/adapters.env` to set `MODEL_REASONING` and `MODEL_FAST`, then run `agents-kit sync` (or `bash .agents/kit/scripts/sync-adapters.sh`).
+1. **Configure models (optional):** Edit `.agents/adapters.env` to set `MODEL_PRO`, `MODEL_REASONING`, and `MODEL_FAST`, then run `agents-kit sync` (or `bash .agents/kit/scripts/sync-adapters.sh`).
 2. **Initialize project context:**
    - **Existing codebase:** Run `@.agents/kit/skills/bootstrap-context/SKILL.md` in your assistant to populate `.agents/context/` from verified repository files.
    - **Greenfield project:** Start with `@orchestrator` to define the stack and domain before writing code.
